@@ -1,52 +1,35 @@
 /**
  * ==========================================================
- * MAIN CLASS - BookMyStayApp
+ * MAIN CLASS - UseCase6RoomAllocationService
  * ==========================================================
  *
- * Use Case 5: Booking Request (First-Come-First-Served)
+ * Demonstrates reservation confirmation
+ * and safe room allocation.
  *
- * Description:
- * This class demonstrates how booking
- * requests are accepted and queued
- * in a fair and predictable order.
- *
- * No room allocation or inventory
- * update is performed here.
- *
- * @version 5.0
+ * @version 6.0
  */
 
 public class BookMyStayApp {
 
     public static void main(String[] args) {
 
-        // Display application header
-        System.out.println("Booking Request Queue");
+        System.out.println("Room Allocation Processing");
 
-        // Initialize booking queue
+        RoomInventory inventory = new RoomInventory();
+
         BookingRequestQueue bookingQueue = new BookingRequestQueue();
 
-        // Create booking requests
-        Reservation r1 = new Reservation("Abhi", "Single");
-        Reservation r2 = new Reservation("Subha", "Double");
-        Reservation r3 = new Reservation("Vanmathi", "Suite");
+        bookingQueue.addRequest(new Reservation("Abhi", "Single"));
+        bookingQueue.addRequest(new Reservation("Subha", "Single"));
+        bookingQueue.addRequest(new Reservation("Vanmathi", "Suite"));
 
-        // Add requests to the queue
-        bookingQueue.addRequest(r1);
-        bookingQueue.addRequest(r2);
-        bookingQueue.addRequest(r3);
+        RoomAllocationService allocationService = new RoomAllocationService();
 
-        // Display queued booking requests in FIFO order
         while (bookingQueue.hasPendingRequests()) {
 
-            Reservation request = bookingQueue.getNextRequest();
+            Reservation reservation = bookingQueue.getNextRequest();
 
-            System.out.println(
-                    "Processing booking for Guest: "
-                            + request.getGuestName()
-                            + ", Room Type: "
-                            + request.getRoomType()
-            );
+            allocationService.allocateRoom(reservation, inventory);
         }
     }
 }
