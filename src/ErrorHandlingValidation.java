@@ -1,63 +1,84 @@
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Scanner;
+import java.util.LinkedList;
+import java.util.Queue;
 
-// Custom Exception for invalid booking
-class InvalidBookingException extends Exception {
-    public InvalidBookingException(String message) {
-        super(message);
+// Shared booking system
+class BookingSystem {
+
+    private int availableRooms;
+    private Queue<String> bookingQueue;
+
+    public BookingSystem(int rooms) {
+        availableRooms = rooms;
+        bookingQueue = new LinkedList<>();
+    }
+
+    // Add booking request
+    public synchronized void addBookingRequest(String guestName) {
+        bookingQueue.add(guestName);
+        System.out.println(guestName + " added booking request.");
+    }
+
+    // Process booking request (Critical Section)
+    public synchronized void processBooking() {
+
+        if (bookingQueue.isEmpty()) {
+            return;
+        }
+
+        String guest = bookingQueue.poll();
+
+        if (availableRooms > 0) {
+            System.out.println("Allocating room to " + guest);
+            availableRooms--;
+            System.out.println("Rooms remaining: " + availableRooms);
+        } else {
+            System.out.println("No rooms available for " + guest);
+        }
     }
 }
 
-public class ErrorHandlingValidation {
+// Thread representing a guest
+class GuestThread extends Thread {
 
-    // Room inventory
-    static Map<String, Integer> inventory = new HashMap<>();
+    private BookingSystem system;
+    private String guestName;
 
-    // Initialize inventory
-    static {
-        inventory.put("Single", 3);
-        inventory.put("Double", 2);
-        inventory.put("Suite", 1);
+    public GuestThread(BookingSystem system, String guestName) {
+        this.system = system;
+        this.guestName = guestName;
     }
 
-    // Method to validate and book room
-    public static void bookRoom(String roomType) throws InvalidBookingException {
+    public void run() {
 
-        // Validate room type
-        if (!inventory.containsKey(roomType)) {
-            throw new InvalidBookingException("Invalid room type selected.");
+        system.addBookingRequest(guestName);
+
+        try {
+            Thread.sleep(100); // simulate delay
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
 
-        int roomsAvailable = inventory.get(roomType);
-
-        // Check room availability
-        if (roomsAvailable <= 0) {
-            throw new InvalidBookingException("No rooms available for " + roomType);
-        }
-
-        // Update inventory
-        inventory.put(roomType, roomsAvailable - 1);
-
-        System.out.println("Booking successful for " + roomType + " room.");
-        System.out.println("Remaining rooms: " + inventory.get(roomType));
+        system.processBooking();
     }
+}
+
+public class UseCase11ConcurrentBookingSimulation {
 
     public static void main(String[] args) {
 
-        Scanner sc = new Scanner(System.in);
+        BookingSystem system = new BookingSystem(3);
 
-        System.out.println("Available room types: Single, Double, Suite");
-        System.out.print("Enter room type to book: ");
+        // Multiple guests booking at the same time
+        GuestThread g1 = new GuestThread(system, "Guest 1");
+        GuestThread g2 = new GuestThread(system, "Guest 2");
+        GuestThread g3 = new GuestThread(system, "Guest 3");
+        GuestThread g4 = new GuestThread(system, "Guest 4");
+        GuestThread g5 = new GuestThread(system, "Guest 5");
 
-        String roomType = sc.nextLine();
-
-        try {
-            bookRoom(roomType);
-        } catch (InvalidBookingException e) {
-            System.out.println("Booking Failed: " + e.getMessage());
-        }
-
-        System.out.println("System running safely after validation.");
+        g1.start();
+        g2.start();
+        g3.start();
+        g4.start();
+        g5.start();
     }
 }
